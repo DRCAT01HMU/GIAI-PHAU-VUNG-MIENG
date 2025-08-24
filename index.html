@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic Tĩnh: Giải Phẫu Vùng Miệng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f8f9fa;
+            color: #002952;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+        .flowchart-node {
+            border: 2px solid #00458B;
+            background-color: #ffffff;
+            color: #002952;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+        .flowchart-node:hover {
+            transform: translateY(-5px);
+        }
+        .flowchart-arrow {
+            position: relative;
+            flex-grow: 1;
+            height: 3px;
+            background-color: #FFC700;
+        }
+        .flowchart-arrow::after {
+            content: '►';
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #FFC700;
+            font-size: 1.5rem;
+            text-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #00458B, #002952);
+            color: #FFFFFF;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            box-shadow: 0 10px 20px -5px rgba(0, 69, 139, 0.4);
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 25px -5px rgba(0, 69, 139, 0.5);
+        }
+        .stat-number {
+            font-size: 4.5rem;
+            font-weight: 800;
+            line-height: 1;
+            color: #FFC700;
+        }
+        .stat-label {
+            font-size: 1.25rem;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+        .table-diagram {
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+        .table-diagram th, .table-diagram td {
+            padding: 1rem;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .table-diagram th {
+            background-color: #002952;
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+        .table-diagram .region-cell {
+            background-color: #00458B;
+            color: #FFFFFF;
+            font-weight: 600;
+            border-radius: 8px 0 0 8px;
+        }
+        .table-diagram .nerve-cell {
+            background-color: #FFFFFF;
+            color: #002952;
+            border: 1px solid #E0E0E0;
+            font-weight: 500;
+        }
+        .table-diagram .nerve-cell.cn-xii { background-color: #e0f7fa; }
+        .table-diagram .nerve-cell.cn-v3 { background-color: #fff9c4; }
+        .table-diagram .nerve-cell.cn-vii { background-color: #ffe0b2; }
+        .table-diagram .nerve-cell.cn-ix { background-color: #d1c4e9; }
+        .section-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .section-fade-in.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .icon-symbol {
+            font-size: 2.5rem;
+            color: #00A6ED;
+        }
+        .static-content-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .static-response {
+            background-color: #f8f9fa;
+            border-left: 4px solid #00A6ED;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 0.25rem;
+        }
+        .static-response p {
+            margin-bottom: 0.75rem;
+        }
+        .static-response strong {
+            color: #00458B;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <header class="bg-[#00458B] text-white p-6 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#FFC700]">Khám Phá Giải Phẫu Vùng Miệng</h1>
+            <p class="mt-2 text-lg text-gray-200">Hành trình trực quan vào cấu trúc, chức năng và các mối liên hệ lâm sàng quan trọng.</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8">
+        
+        <section id="boundaries" class="mb-16 section-fade-in">
+            <h2 class="text-3xl font-bold text-center mb-2">Bản Đồ Khoang Miệng</h2>
+            <p class="text-center text-gray-600 mb-8">Các Giới Hạn & Phân Chia Cơ Bản</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-[#00A6ED]">Phân chia cơ bản</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="bg-[#FFC700] text-[#002952] rounded-full h-10 w-10 flex items-center justify-center font-bold text-lg mr-4">1</div>
+                            <div>
+                                <h4 class="font-semibold">Tiền Đình Miệng</h4>
+                                <p class="text-sm text-gray-600">Khoang ngoài, giữa môi/má và cung răng.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-[#00A6ED] text-white rounded-full h-10 w-10 flex items-center justify-center font-bold text-lg mr-4">2</div>
+                            <div>
+                                <h4 class="font-semibold">Ổ Miệng Chính</h4>
+                                <p class="text-sm text-gray-600">Khoang trong, được giới hạn bởi cung răng.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-[#00A6ED]">Các Cửa Ngõ</h3>
+                     <p class="mb-4">Ổ miệng giao tiếp với bên ngoài và hệ tiêu hóa qua hai cửa ngõ chính:</p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><span class="font-semibold">Khe miệng:</span> Lối vào phía trước, được giới hạn bởi các môi.</li>
+                        <li><span class="font-semibold">Eo họng:</span> Lối vào phía sau, thông với hầu miệng, đóng vai trò quan trọng trong quá trình nuốt.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="walls" class="mb-16 section-fade-in">
+            <h2 class="text-3xl font-bold text-center mb-8">Kiến Trúc Vùng Miệng: Các Thành Cấu Tạo</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-center">Thành Trên (Vòm Miệng)</h3>
+                    <div class="chart-container">
+                        <canvas id="palateChart"></canvas>
+                    </div>
+                    <p class="text-center mt-4 text-gray-600">Vòm miệng được chia thành khẩu cái cứng (phần xương phía trước) và khẩu cái mềm (phần cơ-sợi di động phía sau), đóng vai trò ngăn cách ổ miệng với ổ mũi.</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-center">Thành Bên (Má)</h3>
+                    <div class="flex flex-col items-center justify-center h-full">
+                         <div class="icon-symbol mb-4">💪</div>
+                         <h4 class="text-2xl font-bold text-[#00A6ED]">Cơ Mút (Buccinator)</h4>
+                         <p class="text-center mt-2 text-gray-600">Là cơ chính của má, có vai trò ép má vào răng để giữ thức ăn trên mặt nhai và tham gia vào động tác thổi, mút. Liệt cơ này (do tổn thương TK mặt VII) gây đọng thức ăn ở tiền đình miệng.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="teeth" class="mb-16 section-fade-in">
+            <h2 class="text-3xl font-bold text-center mb-2">Công Cụ Chính: Hệ Thống Răng</h2>
+            <p class="text-center text-gray-600 mb-8">Nền tảng của quá trình tiêu hóa cơ học</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="stat-card">
+                    <div class="stat-number">20</div>
+                    <div class="stat-label">Răng Sữa</div>
+                    <p class="text-sm mt-2 font-light text-gray-300">Hoàn thiện lúc 2-3 tuổi. Không có răng tiền cối.</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">32</div>
+                    <div class="stat-label">Răng Vĩnh Viễn</div>
+                    <p class="text-sm mt-2 font-light text-gray-300">Bao gồm cả răng tiền cối và răng cối thứ ba (răng khôn).</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                 <h3 class="text-xl font-semibold mb-4 text-center">Thành Phần Bộ Răng Vĩnh Viễn (Mỗi Hàm)</h3>
+                 <div class="chart-container h-[400px] max-h-[450px]">
+                    <canvas id="teethTypeChart"></canvas>
+                 </div>
+                 <p class="text-center mt-4 text-gray-600">Bộ răng vĩnh viễn được thiết kế chuyên biệt cho việc cắt (răng cửa), xé (răng nanh), và nghiền (răng tiền cối & răng cối) thức ăn.</p>
+            </div>
+        </section>
+
+        <section id="tongue" class="mb-16 section-fade-in">
+             <h2 class="text-3xl font-bold text-center mb-2">Nhà Điều Phối Chính: Lưỡi</h2>
+             <p class="text-center max-w-3xl mx-auto mb-10 text-gray-700">Lưỡi không chỉ là cơ quan vị giác mà còn là một khối cơ phức tạp, đóng vai trò then chốt trong việc nhai, nuốt và phát âm. Sự chi phối thần kinh của lưỡi là một trong những ví dụ điển hình nhất về sự tích hợp chức năng trong giải phẫu đầu mặt cổ.</p>
+             <div class="bg-white rounded-lg shadow-md p-6 overflow-x-auto">
+                 <h3 class="text-2xl font-bold text-center mb-6 text-[#00A6ED]">Sơ Đồ "Hệ Thống Dây Dẫn" Thần Kinh Lưỡi</h3>
+                 <table class="w-full table-diagram">
+                     <thead>
+                         <tr>
+                             <th class="rounded-tl-lg">Vùng Lưỡi</th>
+                             <th>Vận Động</th>
+                             <th>Cảm Giác Chung<br><span class="text-xs font-normal">(Đau, Nhiệt, Sờ)</span></th>
+                             <th class="rounded-tr-lg">Cảm Giác Vị Giác</th>
+                         </tr>
+                     </thead>
+                     <tbody>
+                         <tr>
+                             <td class="region-cell">2/3 Trước</td>
+                             <td rowspan="2" class="nerve-cell cn-xii align-middle">
+                                 <span class="font-bold block">TK. Hạ Thiệt</span>
+                                 <span class="text-sm">(CN XII)</span>
+                             </td>
+                             <td class="nerve-cell cn-v3">
+                                 <span class="font-bold block">TK. Lưỡi</span>
+                                 <span class="text-sm">(Nhánh của V3)</span>
+                             </td>
+                             <td class="nerve-cell cn-vii">
+                                 <span class="font-bold block">Thừng Nhĩ</span>
+                                 <span class="text-sm">(Nhánh của CN VII)</span>
+                             </td>
+                         </tr>
+                         <tr>
+                             <td class="region-cell rounded-bl-lg">1/3 Sau<br><span class="text-xs font-normal">(Bao gồm nhú đài)</span></td>
+                             <td colspan="2" class="nerve-cell cn-ix rounded-br-lg">
+                                 <span class="font-bold block">TK. Thiệt Hầu</span>
+                                 <span class="text-sm">(CN IX)</span>
+                             </td>
+                         </tr>
+                     </tbody>
+                 </table>
+                 <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                     <div class="bg-gray-100 p-4 rounded-lg border-l-4 border-[#00458B]">
+                         <p><span class="font-bold text-[#00458B]">Dấu hiệu lâm sàng (Tổn thương CN XII):</span> Khi bệnh nhân thè lưỡi, lưỡi sẽ lệch về <span class="font-bold">bên bị tổn thương</span>.</p>
+                     </div>
+                     <div class="bg-gray-100 p-4 rounded-lg border-l-4 border-[#00458B]">
+                         <p><span class="font-bold text-[#00458B]">Ranh giới giải phẫu:</span> Rãnh tận (sulcus terminalis) hình chữ V là mốc phân chia giữa vùng chi phối của cặp TK V3/VII và vùng của TK IX.</p>
+                     </div>
+                 </div>
+             </div>
+        </section>
+
+        <section id="glands" class="mb-16 section-fade-in">
+            <h2 class="text-3xl font-bold text-center mb-2">Hệ Thống Hỗ Trợ: Các Tuyến Nước Bọt</h2>
+            <p class="text-center text-gray-600 mb-8">Nhà máy sản xuất nước bọt, khởi đầu quá trình tiêu hóa hóa học</p>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                    <h3 class="text-xl font-semibold text-center mb-2">Tuyến Mang Tai</h3>
+                    <p class="text-center text-sm text-gray-500 mb-4">Lớn nhất, tiết thanh dịch</p>
+                    <p class="text-gray-700 flex-grow"><span class="font-semibold">Ống tiết (Stensen):</span> Xuyên qua cơ mút, đổ vào tiền đình miệng đối diện răng cối thứ hai hàm trên.</p>
+                    <div class="mt-4 bg-red-100 border-l-4 border-red-500 text-red-800 p-3 rounded-r-lg">
+                        <p class="font-bold">Nguy hiểm phẫu thuật!</p>
+                        <p class="text-sm">Thần kinh mặt (CN VII) chạy xuyên qua nhu mô tuyến, có nguy cơ bị tổn thương cao.</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                    <h3 class="text-xl font-semibold text-center mb-2">Tuyến Dưới Hàm</h3>
+                    <p class="text-center text-sm text-gray-500 mb-4">Sản lượng chính, tiết hỗn hợp</p>
+                    <p class="text-gray-700 flex-grow"><span class="font-semibold">Ống tiết (Wharton):</span> Đổ vào cục dưới lưỡi ở sàn miệng.</p>
+                    <div class="mt-4 bg-red-100 border-l-4 border-red-500 text-red-800 p-3 rounded-r-lg">
+                        <p class="font-bold">Nguy hiểm phẫu thuật!</p>
+                        <p class="text-sm">Phần sâu kẹp giữa TK lưỡi (trên) và TK hạ thiệt (dưới) - "vùng tam giác nguy hiểm".</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                    <h3 class="text-xl font-semibold text-center mb-2">Tuyến Dưới Lưỡi</h3>
+                    <p class="text-center text-sm text-gray-500 mb-4">Nhỏ nhất, tiết dịch nhầy</p>
+                    <p class="text-gray-700 flex-grow"><span class="font-semibold">Ống tiết (Rivinus):</span> Nhiều ống nhỏ đổ trực tiếp lên nếp dưới lưỡi.</p>
+                    <div class="mt-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-3 rounded-r-lg">
+                        <p class="font-bold">Bệnh lý thường gặp!</p>
+                        <p class="text-sm">Tắc nghẽn ống tiết thường gây ra nang nhầy ở sàn miệng (ranula).</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                 <h3 class="text-xl font-semibold mb-4 text-center">So Sánh Sản Lượng Nước Bọt (Trạng Thái Nghỉ)</h3>
+                 <div class="chart-container h-[300px] max-h-[350px]">
+                    <canvas id="salivaProductionChart"></canvas>
+                 </div>
+                 <p class="text-center mt-4 text-gray-600">Tuyến dưới hàm, dù không phải lớn nhất, lại là nhà sản xuất nước bọt chính khi cơ thể ở trạng thái nghỉ.</p>
+            </div>
+        </section>
+
+        <section id="vasculature" class="mb-16 section-fade-in">
+            <h2 class="text-3xl font-bold text-center mb-2">Hệ Thống Nuôi Dưỡng & Bảo Vệ</h2>
+            <p class="text-center text-gray-600 mb-8">Mạch máu và Dẫn lưu Bạch huyết</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-[#00A6ED] text-center">Cung Cấp Máu</h3>
+                    <div class="text-center mb-4 icon-symbol">🩸</div>
+                    <p class="text-center text-gray-700 mb-4">Hầu hết các cấu trúc trong miệng nhận máu từ các nhánh của <span class="font-bold">Động mạch Cảnh ngoài</span>.</p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start"><span class="text-[#00458B] font-bold mr-2 w-28">ĐM Lưỡi:</span><span class="flex-1">Cấp máu chính cho lưỡi và sàn miệng.</span></li>
+                        <li class="flex items-start"><span class="text-[#00458B] font-bold mr-2 w-28">ĐM Mặt:</span><span class="flex-1">Cấp máu cho môi, má, và tuyến dưới hàm.</span></li>
+                        <li class="flex items-start"><span class="text-[#00458B] font-bold mr-2 w-28">ĐM Hàm trên:</span><span class="flex-1">Nhánh lớn nhất, cấp máu cho răng, khẩu cái, và phần sâu của mặt.</span></li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-[#00A6ED] text-center">Dẫn Lưu Bạch Huyết</h3>
+                    <div class="text-center mb-4 icon-symbol">🛡️</div>
+                    <p class="text-center text-gray-700 mb-4">Bạch huyết từ miệng đổ về các nhóm hạch cổ, là tuyến phòng thủ đầu tiên chống lại nhiễm trùng và di căn ung thư.</p>
+                    <div class="flex flex-col space-y-2 items-center">
+                        <div class="flowchart-node w-full max-w-xs">Đỉnh lưỡi, Môi dưới, Sàn miệng trước</div>
+                        <div class="text-2xl text-[#FFC700]">▼</div>
+                        <div class="flowchart-node w-full max-w-xs">Hạch Dưới Cằm</div>
+                        <div class="text-2xl text-[#FFC700]">▼</div>
+                        <div class="flowchart-node w-full max-w-xs bg-blue-100 border-blue-400">Hạch Cổ Sâu</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Static Content Section -->
+        <section id="static-content" class="mb-16 section-fade-in">
+            <h2 class="text-3xl font-bold text-center mb-2">Ví dụ Lâm sàng & Giải đáp Thắc mắc</h2>
+            <p class="text-center text-gray-600 mb-8">Các tình huống và giải thích được biên soạn sẵn để củng cố kiến thức</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Static Clinical Case -->
+                <div class="static-content-card">
+                    <h3 class="text-xl font-semibold mb-4 text-[#00A6ED]">Ví dụ Tình Huống Lâm Sàng</h3>
+                    <div id="caseResult" class="static-response">
+                        <p><strong>Bối cảnh:</strong> Một bệnh nhân nam, 45 tuổi, đến phòng khám vì sưng đau vùng dưới hàm bên phải trong 2 ngày.</p>
+                        <p><strong>Triệu chứng:</strong> Bệnh nhân cho biết vùng sưng đau tăng lên rõ rệt mỗi khi ăn, đặc biệt là khi nghĩ đến đồ chua. Khám thấy vùng dưới hàm phải sưng, ấn đau. Sàn miệng bên phải cũng nề nhẹ, không thấy có mủ chảy ra từ cục dưới lưỡi.</p>
+                        <p><strong>Câu hỏi trắc nghiệm:</strong> Tình trạng này có khả năng cao nhất là do nguyên nhân gì?</p>
+                        <ul class="list-disc list-inside pl-4 mb-4">
+                            <li>A. Viêm tuyến mang tai do quai bị.</li>
+                            <li>B. Áp xe chân răng cối dưới.</li>
+                            <li>C. Tắc ống tuyến dưới hàm do sỏi (Sialolithiasis).</li>
+                            <li>D. Nang nhầy sàn miệng (Ranula).</li>
+                        </ul>
+                        <p><strong>Đáp án:</strong> C.</p>
+                        <p><strong>Giải thích:</strong> Triệu chứng sưng đau tăng lên khi ăn là dấu hiệu kinh điển của tắc nghẽn ống tuyến nước bọt. Khi có kích thích ăn uống, tuyến tăng tiết nhưng nước bọt không thoát ra được, gây ứ đọng và làm căng tuyến, dẫn đến đau. Vị trí sưng ở vùng dưới hàm gợi ý đến tuyến dưới hàm. Đây là tình trạng tắc ống Wharton do sỏi.</p>
+                    </div>
+                </div>
+
+                <!-- Static Q&A -->
+                <div class="static-content-card">
+                    <h3 class="text-xl font-semibold mb-4 text-[#00A6ED]">Giải đáp: Tại sao tổn thương TK Hạ Thiệt gây lệch lưỡi?</h3>
+                     <div id="questionResult" class="static-response">
+                        <p>Đây là một câu hỏi rất hay và là một dấu hiệu lâm sàng kinh điển. Để hiểu rõ, chúng ta cần xem xét chức năng của <strong>cơ cằm-lưỡi (genioglossus muscle)</strong>.</p>
+                        <p><strong>Cơ cằm-lưỡi:</strong> Đây là cơ ngoại lai chính của lưỡi, có hình quạt, chạy từ cằm đến toàn bộ chiều dài của lưỡi. Chức năng chính của nó là <strong>đưa lưỡi ra trước</strong>.</p>
+                        <p><strong>Hoạt động bình thường:</strong> Khi bạn muốn thè lưỡi thẳng ra, cả hai cơ cằm-lưỡi bên phải và bên trái đều co lại. Lực co của hai bên cân bằng nhau, đẩy toàn bộ khối lưỡi thẳng ra phía trước.</p>
+                        <p><strong>Khi có tổn thương:</strong> Giả sử thần kinh hạ thiệt (CN XII) bên PHẢI bị tổn thương. Điều này sẽ làm liệt cơ cằm-lưỡi bên PHẢI. Lúc này, khi bệnh nhân cố gắng thè lưỡi, chỉ có cơ cằm-lưỡi bên TRÁI co lại. Lực co không còn đối xứng nữa. Cơ bên trái hoạt động sẽ đẩy lưỡi ra trước và <strong>sang phía bên đối diện (bên phải)</strong>.</p>
+                        <p><strong>Kết luận:</strong> Do cơ cằm-lưỡi bên lành (bên trái) hoạt động mà không có lực đối kháng từ bên liệt (bên phải), lưỡi sẽ bị "đẩy" lệch về phía bên bị bệnh. Đây là một nguyên tắc "đẩy" chứ không phải "kéo".</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#002952] text-white text-center p-6 mt-12">
+        <p class="font-semibold text-lg">Dữ liệu được biên soạn bởi TEAMDRCAT dựa trên kiến thức chuẩn Y Hà Nội</p>
+        <p class="text-sm text-gray-400 mt-1">&copy; 2025 Infographic Giải Phẫu. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const tooltipTitleCallback = (tooltipItems) => {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                }
+                return label;
+            };
+
+            const commonPlugins = {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            size: 12,
+                            family: "'Be Vietnam Pro', sans-serif"
+                        },
+                        color: '#002952',
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTitleCallback
+                    },
+                    bodyFont: {
+                        family: "'Be Vietnam Pro', sans-serif"
+                    },
+                    titleFont: {
+                        family: "'Be Vietnam Pro', sans-serif"
+                    }
+                }
+            };
+
+            const wrapLabel = (label, maxLength = 16) => {
+                if (label.length <= maxLength) {
+                    return label;
+                }
+                const words = label.split(' ');
+                let currentLine = '';
+                const lines = [];
+                words.forEach(word => {
+                    if ((currentLine + ' ' + word).trim().length > maxLength) {
+                        lines.push(currentLine.trim());
+                        currentLine = word;
+                    } else {
+                        currentLine = (currentLine + ' ' + word).trim();
+                    }
+                });
+                if (currentLine) {
+                    lines.push(currentLine.trim());
+                }
+                return lines;
+            };
+
+            const createPalateChart = () => {
+                const ctx = document.getElementById('palateChart')?.getContext('2d');
+                if (!ctx) return;
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Khẩu cái cứng (2/3)', 'Khẩu cái mềm (1/3)'],
+                        datasets: [{
+                            label: 'Tỷ lệ',
+                            data: [66.7, 33.3],
+                            backgroundColor: ['#00A6ED', '#FFC700'],
+                            borderColor: '#FFFFFF',
+                            borderWidth: 4,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: commonPlugins,
+                        cutout: '60%'
+                    }
+                });
+            };
+
+            const createTeethTypeChart = () => {
+                const ctx = document.getElementById('teethTypeChart')?.getContext('2d');
+                if (!ctx) return;
+                const originalLabels = ['Răng cửa', 'Răng nanh', 'Răng tiền cối', 'Răng cối'];
+                const wrappedLabels = originalLabels.map(label => wrapLabel(label));
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: wrappedLabels,
+                        datasets: [{
+                            label: 'Số lượng mỗi loại (1 hàm)',
+                            data: [4, 2, 4, 6],
+                            backgroundColor: ['#00A6ED', '#FFC700', '#00458B', '#002952'],
+                            borderRadius: 5,
+                            borderWidth: 2,
+                            borderColor: 'rgba(255, 255, 255, 0.5)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            ...commonPlugins,
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#E0E0E0' },
+                                ticks: { color: '#002952' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#002952', font: { size: 12 } }
+                            }
+                        }
+                    }
+                });
+            };
+
+            const createSalivaProductionChart = () => {
+                const ctx = document.getElementById('salivaProductionChart')?.getContext('2d');
+                if (!ctx) return;
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Tuyến Dưới Hàm', 'Tuyến Mang Tai', 'Tuyến Dưới Lưỡi & Phụ'],
+                        datasets: [{
+                            label: 'Tỷ lệ sản xuất (%)',
+                            data: [70, 25, 5],
+                            backgroundColor: [
+                                '#00458B',
+                                '#00A6ED',
+                                '#FFC700'
+                            ],
+                            borderColor: '#FFFFFF',
+                            borderWidth: 3,
+                            hoverOffset: 15
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            ...commonPlugins,
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+            
+            const sections = document.querySelectorAll('.section-fade-in');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            createPalateChart();
+            createTeethTypeChart();
+            createSalivaProductionChart();
+        });
+    </script>
+</body>
+</html>
